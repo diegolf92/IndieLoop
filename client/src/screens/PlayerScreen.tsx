@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView, type WebViewNavigation } from 'react-native-webview';
 import type { Game } from '../data/games';
@@ -64,7 +64,17 @@ export default function PlayerScreen({ game, onBack }: Props) {
       </View>
 
       <View style={[styles.stage, { paddingBottom: insets.bottom }]}>
-        {!failed && (
+        {!failed && Platform.OS === 'web' && (
+          <iframe
+            key={`${game.id}-${attempt}`}
+            srcDoc={game.html}
+            sandbox="allow-scripts"
+            title={game.title}
+            onLoad={() => setLoading(false)}
+            style={{ flex: 1, width: '100%', height: '100%', border: 0, background: colors.bg }}
+          />
+        )}
+        {!failed && Platform.OS !== 'web' && (
           <WebView
             key={`${game.id}-${attempt}`}
             source={{ html: game.html, baseUrl: BASE_URL }}
