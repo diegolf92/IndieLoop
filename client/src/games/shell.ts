@@ -1,8 +1,9 @@
 /**
  * Plantilla HTML común para los minijuegos.
  * Cada juego aporta un script que define el objeto `G`:
- *   G.reset(), G.update(dt), G.draw(), G.down(x, y), G.move(x, y)
- * y puede llamar a addScore(n) y over().
+ *   G.reset(), G.update(dt), G.draw(), G.down(x, y), G.move(x, y), G.up(x, y)
+ *   G.persistScore = true  → la puntuación no se reinicia entre rondas
+ * y puede llamar a addScore(n), score = n y over(titulo?, etiqueta?).
  * La plantilla gestiona canvas, bucle, puntuación, récord y menús.
  */
 export interface GameShellOptions {
@@ -46,10 +47,11 @@ export function gameShell({ key, title, howTo, accent, script }: GameShellOption
   function resize(){D=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
     c.width=Math.floor(W*D);c.height=Math.floor(H*D);x.setTransform(D,0,0,D,0,0);if(G.resize)G.resize()}
   function addScore(n){score+=n}
-  function over(){if(state!=='play')return;state='over';
+  function over(title,label){if(state!=='play')return;state='over';
     if(score>best){best=score;try{localStorage.setItem(KEY,String(best))}catch(e){}}
-    ovT.textContent='GAME OVER';ovS.textContent='Puntos: '+score+'  ·  Récord: '+best;btn.textContent='REINTENTAR';ov.style.display='flex'}
-  function start(){score=0;G.reset();state='play';ov.style.display='none';last=performance.now()}
+    ovT.textContent=title||'GAME OVER';ovS.textContent=(label||'Puntos')+': '+score+'  ·  Récord: '+best;
+    btn.textContent='REINTENTAR';ov.style.display='flex'}
+  function start(){if(!G.persistScore)score=0;G.reset();state='play';ov.style.display='none';last=performance.now()}
   function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);
     x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
   function hud(){x.fillStyle='rgba(11,10,18,.55)';rr(W/2-70,12,140,40,20);x.fill();
@@ -62,6 +64,7 @@ export function gameShell({ key, title, howTo, accent, script }: GameShellOption
 
   c.addEventListener('pointerdown',function(e){e.preventDefault();if(state==='play'&&G.down)G.down(e.clientX,e.clientY)});
   c.addEventListener('pointermove',function(e){if(state==='play'&&G.move)G.move(e.clientX,e.clientY)});
+  c.addEventListener('pointerup',function(e){if(state==='play'&&G.up)G.up(e.clientX,e.clientY)});
   btn.addEventListener('click',start);
   addEventListener('resize',resize);
   resize();G.reset();
